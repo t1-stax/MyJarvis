@@ -5,7 +5,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o MyJarvis.zip
+        with:
+          fetch-depth: 0
+      - name: Unzip newest upload
+        run: |
+          f=$(git log -1 --name-only --pretty=format: -- '*.zip' | grep -m1 . )
+          echo "Using: $f"
+          rm -rf MyJarvis
+          unzip -o "$f"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -15,7 +22,10 @@ jobs:
           gradle-version: "8.11.1"
       - name: Build
         working-directory: MyJarvis
-        run: bash build.sh
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fL --retry 3 -o app/src/main/assets/vosk-ko.zip https://alphacephei.com/vosk/models/vosk-model-small-ko-0.22.zip
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: MyJarvis-apk
