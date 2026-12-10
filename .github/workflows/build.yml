@@ -1,0 +1,25 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o MyJarvis.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Build
+        working-directory: MyJarvis
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fL -o app/src/main/assets/porcupine_params_ko.pv https://raw.githubusercontent.com/Picovoice/porcupine/master/lib/common/porcupine_params_ko.pv
+          gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyJarvis-apk
+          path: MyJarvis/app/build/outputs/apk/debug/app-debug.apk
